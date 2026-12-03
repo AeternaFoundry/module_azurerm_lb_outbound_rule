@@ -45,11 +45,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.lb_outbound_rules : (
+        contains(["All", "Tcp", "Udp"], v.protocol)
+      )
+    ])
+    error_message = "must be one of: All, Tcp, Udp"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_outbound_rules : (
         v.allocated_outbound_ports == null || (v.allocated_outbound_ports >= 0)
       )
     ])
     error_message = "must be at least 0"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
